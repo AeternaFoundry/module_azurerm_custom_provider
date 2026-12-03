@@ -39,6 +39,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.custom_providers : (
+        (!can(regex("^[\\s]+$", v.name))) && (can(regex("^[a-zA-Z0-9_]+$", v.name))) && (length(v.name) >= 3 && length(v.name) <= 63)
+      )
+    ])
+    error_message = "all of: must not consist of whitespace; may only contain letters and digits; must be between 3 and 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_providers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -63,11 +71,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.custom_providers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_providers : (
+        v.resource_type == null || alltrue([for item in v.resource_type : (item.routing_type == null || (contains(["Proxy", "Proxy,Cache"], item.routing_type)))])
+      )
+    ])
+    error_message = "must be one of: Proxy, Proxy,Cache"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_providers : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

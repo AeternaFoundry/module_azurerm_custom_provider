@@ -23,6 +23,16 @@ resource "azurerm_custom_provider" "custom_providers" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "validation" {
     for_each = each.value.validation != null ? each.value.validation : []
     content {

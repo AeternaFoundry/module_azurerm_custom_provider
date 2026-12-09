@@ -14,6 +14,11 @@ Optional:
         - endpoint (required)
         - name (required)
         - routing_type (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - validation (block):
         - specification (required)
 EOT
@@ -32,6 +37,12 @@ EOT
       name         = string
       routing_type = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
     validation = optional(list(object({
       specification = string
     })))

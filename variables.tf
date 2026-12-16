@@ -58,6 +58,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.custom_providers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_providers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -93,7 +101,7 @@ EOT
         v.resource_type == null || alltrue([for item in v.resource_type : (item.routing_type == null || (contains(["Proxy", "Proxy,Cache"], item.routing_type)))])
       )
     ])
-    error_message = "must be one of: Proxy, Proxy,Cache"
+    error_message = "must be one of: \"Proxy\", \"Proxy,Cache\""
   }
   validation {
     condition = alltrue([
@@ -103,6 +111,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
